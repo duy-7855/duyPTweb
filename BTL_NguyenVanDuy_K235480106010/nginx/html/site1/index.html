@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website 1 - API Node-RED</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+            background: #f2f5f9;
+        }
+
+        /* Bố cục hai cột */
+        .container {
+            width: 100%;
+            max-width: 1450px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 350px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* Nội dung Website 1 */
+        .main-content {
+            min-width: 0;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #1f4e79;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #1f4e79;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #1f4e79;
+            color: white;
+        }
+
+        #thongbao {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .thongke {
+            margin-top: 25px;
+            padding: 20px;
+            background: #eaf2f8;
+            border-left: 5px solid #1f4e79;
+            border-radius: 8px;
+        }
+
+        .thongke h2 {
+            color: #1f4e79;
+            margin-top: 0;
+        }
+
+        .thongke p {
+            font-size: 16px;
+            margin: 12px 0;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            overflow-x: auto;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* Thẻ thông tin sinh viên bên phải */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.12);
+            text-align: center;
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, #287fbd, #174a78);
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .avatar {
+        width: 125px;
+        height: 125px;
+        border-radius: 50%;
+         overflow: hidden;
+        border: 5px solid #c7e3ff;
+        background: #eaf4ff;
+        }
+
+        .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 35%;
+        display: block;
+        }
+        .student-name {
+            color: #1f4e79;
+            font-size: 23px;
+            font-weight: bold;
+            margin: 12px 5px 22px;
+        }
+
+        .student-info {
+            margin: 12px 18px;
+            padding: 14px;
+            background: #eaf2fb;
+            border-radius: 9px;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .student-info strong {
+            display: block;
+            color: #1f4e79;
+            font-size: 17px;
+        }
+
+        .student-info span {
+            color: #333;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .slogan {
+            margin: 25px 15px;
+            padding-top: 18px;
+            border-top: 1px solid #b5d2eb;
+            color: #1f4e79;
+            font-style: italic;
+            line-height: 1.7;
+        }
+
+        .sidebar-footer {
+            height: 12px;
+            background: linear-gradient(90deg, #174a78, #55a9e5, #174a78);
+        }
+
+        /* Tự chuyển thành một cột trên màn hình nhỏ */
+        @media (max-width: 950px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                max-width: 500px;
+                width: 100%;
+                margin: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main-content {
+                padding: 18px;
+            }
+
+            th, td {
+                padding: 8px 5px;
+                font-size: 14px;
+            }
+
+            .sidebar-header h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- CỘT BÊN TRÁI: WEBSITE 1 -->
+    <main class="main-content">
+
+        <h1>Website 1</h1>
+
+        <h2>Danh sách sinh viên</h2>
+
+        <button onclick="layDuLieu()">
+            Lấy dữ liệu từ API
+        </button>
+
+        <p id="thongbao"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tên</th>
+                    <th>Money</th>
+                </tr>
+            </thead>
+
+            <tbody id="danhsach"></tbody>
+        </table>
+
+        <div id="thongke" class="thongke" style="display:none;">
+            <h2>Thống kê dữ liệu</h2>
+
+            <p id="soluong"></p>
+            <p id="tongtien"></p>
+            <p id="trungbinh"></p>
+            <p id="caonhat"></p>
+        </div>
+
+        <h3>Dữ liệu JSON từ Node-RED</h3>
+
+        <pre id="json">Chưa có dữ liệu.</pre>
+
+    </main>
+
+    <!-- CỘT BÊN PHẢI: THÔNG TIN SINH VIÊN -->
+    <aside class="sidebar">
+
+        <div class="sidebar-header">
+            <h2>🎓 Thông tin sinh viên thực hiện</h2>
+        </div>
+
+        <div class="avatar">
+        <img src="/anh-duy.jpg" alt="Ảnh Nguyễn Văn Duy">
+        </div>
+
+        <div class="student-name">
+            Nguyễn Văn Duy
+        </div>
+
+        <div class="student-info">
+            <strong>🪪 Mã sinh viên:</strong>
+            <span>K235480106010</span>
+        </div>
+
+        <div class="student-info">
+            <strong>👥 Lớp:</strong>
+            <span>K59KTP</span>
+        </div>
+
+        <div class="student-info">
+            <strong>📚 Học phần:</strong>
+            <span>Phát triển Web</span>
+        </div>
+
+        <div class="slogan">
+            ★<br>
+            Kiến thức hôm nay<br>
+            Thành công ngày mai
+        </div>
+
+        <div class="sidebar-footer"></div>
+
+    </aside>
+
+</div>
+
+<script>
+    function layDuLieu() {
+        document.getElementById("thongbao").innerText =
+            "Đang lấy dữ liệu...";
+
+        fetch("/api/site1/students")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("API trả về lỗi");
+                }
+
+                return response.json();
+            })
+
+            .then(data => {
+                console.log("Dữ liệu API:", data);
+
+                if (data.ok === 1 && Array.isArray(data.dssv)) {
+
+                    document.getElementById("thongbao").innerText =
+                        "Lấy dữ liệu thành công!";
+
+                    let html = "";
+
+                    data.dssv.forEach(function(sv, index) {
+                        html += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${sv.name}</td>
+                                <td>${sv.money}</td>
+                            </tr>
+                        `;
+                    });
+
+                    document.getElementById("danhsach").innerHTML = html;
+
+                    const tk = data.thongKe;
+
+                    if (tk) {
+                        document.getElementById("thongke").style.display =
+                            "block";
+
+                        document.getElementById("soluong").innerText =
+                            "Số lượng sinh viên: " + tk.soLuong;
+
+                        document.getElementById("tongtien").innerText =
+                            "Tổng tiền: " + tk.tongTien;
+
+                        document.getElementById("trungbinh").innerText =
+                            "Tiền trung bình: " + tk.trungBinh;
+
+                        document.getElementById("caonhat").innerText =
+                            "Sinh viên có số tiền cao nhất: " +
+                            tk.sinhVienCaoNhat.name +
+                            " (" + tk.sinhVienCaoNhat.money + ")";
+                    }
+
+                    document.getElementById("json").textContent =
+                        JSON.stringify(data, null, 4);
+
+                } else {
+                    document.getElementById("thongbao").innerText =
+                        "API không trả về dữ liệu hợp lệ.";
+                }
+            })
+
+            .catch(error => {
+                console.error("Lỗi:", error);
+
+                document.getElementById("thongbao").innerText =
+                    "Không thể kết nối đến API.";
+            });
+    }
+</script>
+
+</body>
+</html>

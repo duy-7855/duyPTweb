@@ -1,0 +1,6 @@
+.env
+
+
+# Node-RED: bo qua cau hinh noi bo va ban sao luu
+nodered/.config.*
+nodered/.*.backup
